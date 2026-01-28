@@ -16,6 +16,9 @@
 		A100000D229AAAAA00000001 /* NameEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000E229AAAAA00000001 /* NameEntryView.swift */; };
 		A100000F229AAAAA00000001 /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000010229AAAAA00000001 /* GameView.swift */; };
 		A1000011229AAAAA00000001 /* SummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000012229AAAAA00000001 /* SummaryView.swift */; };
+		A1000024229AAAAA00000001 /* ChatGPTService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000025229AAAAA00000001 /* ChatGPTService.swift */; };
+		A1000026229AAAAA00000001 /* APIKeyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000027229AAAAA00000001 /* APIKeyView.swift */; };
+		A1000028229AAAAA00000001 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000029229AAAAA00000001 /* LoadingView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +32,9 @@
 		A100000E229AAAAA00000001 /* NameEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameEntryView.swift; sourceTree = "<group>"; };
 		A1000010229AAAAA00000001 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
 		A1000012229AAAAA00000001 /* SummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryView.swift; sourceTree = "<group>"; };
+		A1000025229AAAAA00000001 /* ChatGPTService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTService.swift; sourceTree = "<group>"; };
+		A1000027229AAAAA00000001 /* APIKeyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIKeyView.swift; sourceTree = "<group>"; };
+		A1000029229AAAAA00000001 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -66,6 +72,7 @@
 				A1000008229AAAAA00000001 /* GameManager.swift */,
 				A1000018229AAAAA00000001 /* Models */,
 				A1000019229AAAAA00000001 /* Views */,
+				A100002A229AAAAA00000001 /* Services */,
 				A1000006229AAAAA00000001 /* Assets.xcassets */,
 			);
 			path = AIAdventure;
@@ -86,8 +93,18 @@
 				A100000E229AAAAA00000001 /* NameEntryView.swift */,
 				A1000010229AAAAA00000001 /* GameView.swift */,
 				A1000012229AAAAA00000001 /* SummaryView.swift */,
+				A1000027229AAAAA00000001 /* APIKeyView.swift */,
+				A1000029229AAAAA00000001 /* LoadingView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		A100002A229AAAAA00000001 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A1000025229AAAAA00000001 /* ChatGPTService.swift */,
+			);
+			path = Services;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -167,6 +184,9 @@
 				A100000D229AAAAA00000001 /* NameEntryView.swift in Sources */,
 				A100000F229AAAAA00000001 /* GameView.swift in Sources */,
 				A1000011229AAAAA00000001 /* SummaryView.swift in Sources */,
+				A1000024229AAAAA00000001 /* ChatGPTService.swift in Sources */,
+				A1000026229AAAAA00000001 /* APIKeyView.swift in Sources */,
+				A1000028229AAAAA00000001 /* LoadingView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

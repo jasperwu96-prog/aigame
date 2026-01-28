@@ -20,8 +20,10 @@ struct PlayerChoice {
 
 enum GamePhase: Equatable {
     case welcome
+    case apiKeySetup
     case nameEntry
     case playing
     case summary
     case continuing
+    case loading
 }

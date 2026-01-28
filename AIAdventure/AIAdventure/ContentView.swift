@@ -12,8 +12,16 @@ struct ContentView: View {
                 WelcomeView(gameManager: gameManager)
                     .transition(.opacity)
 
+            case .apiKeySetup:
+                APIKeyView(gameManager: gameManager)
+                    .transition(.opacity)
+
             case .nameEntry:
                 NameEntryView(gameManager: gameManager)
+                    .transition(.opacity)
+
+            case .loading:
+                LoadingView()
                     .transition(.opacity)
 
             case .playing, .continuing:

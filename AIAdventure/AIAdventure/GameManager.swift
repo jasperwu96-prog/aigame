@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 
+@MainActor
 class GameManager: ObservableObject {
     @Published var playerName: String = ""
     @Published var currentPhase: GamePhase = .welcome
@@ -8,10 +9,18 @@ class GameManager: ObservableObject {
     @Published var sceneNumber: Int = 0
     @Published var playerChoices: [PlayerChoice] = []
     @Published var chapterNumber: Int = 1
+    @Published var isGenerating: Bool = false
+    @Published var generationError: String?
+    @Published var useAI: Bool = true
 
     private let scenesPerChapter = 5
+    private let chatGPTService = ChatGPTService.shared
 
-    // Story templates for generating dynamic content
+    // Story context builds as player makes choices
+    private var storyContext: String = ""
+
+    // MARK: - Fallback Templates (used when API fails or no key)
+
     private let storyBeginnings = [
         "You find yourself at the edge of a dark forest. The wind whispers secrets through the ancient trees.",
         "A mysterious letter arrives at midnight. The seal bears a symbol you've never seen before.",
@@ -53,23 +62,46 @@ class GameManager: ObservableObject {
         "The story rewrites itself around you."
     ]
 
+    // MARK: - Game Flow
+
     func startGame() {
+        if chatGPTService.hasAPIKey {
+            currentPhase = .nameEntry
+        } else {
+            currentPhase = .apiKeySetup
+        }
+    }
+
+    func skipAPISetup() {
+        useAI = false
+        currentPhase = .nameEntry
+    }
+
+    func completeAPISetup() {
+        useAI = true
         currentPhase = .nameEntry
     }
 
     func beginAdventure() {
         sceneNumber = 0
         playerChoices = []
-        generateNextScene()
-        currentPhase = .playing
+        storyContext = ""
+        currentPhase = .loading
+        Task {
+            await generateNextScene()
+            currentPhase = .playing
+        }
     }
 
     func continueAfterSummary() {
         chapterNumber += 1
         sceneNumber = 0
         playerChoices = []
-        generateNextScene()
-        currentPhase = .continuing
+        currentPhase = .loading
+        Task {
+            await generateNextScene()
+            currentPhase = .continuing
+        }
     }
 
     func makeChoice(_ choice: Choice) {
@@ -79,22 +111,69 @@ class GameManager: ObservableObject {
             consequence: choice.consequence
         )
         playerChoices.append(playerChoice)
+
+        // Update story context with the choice made
+        storyContext += " The player chose to: \(choice.text)."
+
         sceneNumber += 1
 
         if sceneNumber >= scenesPerChapter {
             currentPhase = .summary
         } else {
-            generateNextScene()
+            let previousPhase = currentPhase
+            currentPhase = .loading
+            Task {
+                await generateNextScene()
+                currentPhase = previousPhase == .continuing ? .continuing : .playing
+            }
         }
     }
 
-    func generateNextScene() {
-        let narrative = generateNarrative()
-        let choices = generateChoices()
+    // MARK: - Scene Generation
+
+    func generateNextScene() async {
+        isGenerating = true
+        generationError = nil
+
+        // Try API generation if enabled and has key
+        if useAI && chatGPTService.hasAPIKey {
+            do {
+                let previousChoiceTexts = playerChoices.map { $0.choiceText }
+                let generated = try await chatGPTService.generateScene(
+                    playerName: playerName,
+                    chapterNumber: chapterNumber,
+                    sceneNumber: sceneNumber,
+                    previousChoices: previousChoiceTexts,
+                    storyContext: storyContext.isEmpty ? nil : storyContext
+                )
+
+                let choices = generated.choices.map { text in
+                    Choice(
+                        text: text,
+                        consequence: consequences.randomElement() ?? consequences[0]
+                    )
+                }
+
+                currentScene = GameScene(narrative: generated.narrative, choices: choices)
+                isGenerating = false
+                return
+            } catch {
+                print("API error, falling back to templates: \(error.localizedDescription)")
+                generationError = error.localizedDescription
+                // Fall through to template generation
+            }
+        }
+
+        // Fallback to template generation
+        let narrative = generateFallbackNarrative()
+        let choices = generateFallbackChoices()
         currentScene = GameScene(narrative: narrative, choices: choices)
+        isGenerating = false
     }
 
-    private func generateNarrative() -> String {
+    // MARK: - Fallback Generation
+
+    private func generateFallbackNarrative() -> String {
         let playerRef = playerName.isEmpty ? "Traveler" : playerName
 
         if sceneNumber == 0 && chapterNumber == 1 {
@@ -108,7 +187,7 @@ class GameManager: ObservableObject {
         }
     }
 
-    private func generateChoices() -> [Choice] {
+    private func generateFallbackChoices() -> [Choice] {
         let template = choiceTemplates.randomElement() ?? choiceTemplates[0]
         return template.map { text in
             Choice(
@@ -118,6 +197,8 @@ class GameManager: ObservableObject {
         }
     }
 
+    // MARK: - Reset
+
     func resetGame() {
         playerName = ""
         currentPhase = .welcome
@@ -125,5 +206,21 @@ class GameManager: ObservableObject {
         sceneNumber = 0
         playerChoices = []
         chapterNumber = 1
+        storyContext = ""
+        generationError = nil
+    }
+
+    // MARK: - API Key Management
+
+    func setAPIKey(_ key: String) {
+        chatGPTService.apiKey = key
+    }
+
+    func clearAPIKey() {
+        chatGPTService.clearAPIKey()
+    }
+
+    var hasAPIKey: Bool {
+        chatGPTService.hasAPIKey
     }
 }
